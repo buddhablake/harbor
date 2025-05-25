@@ -1,0 +1,120 @@
+# FinanceFlow Development Rules
+
+## Core Philosophy
+
+### 1. **Tackle What's Right in Front of Us**
+
+- Only implement features that we actually have logic to handle
+- Don't build UI for functionality that doesn't exist yet
+- Focus on making current features work perfectly before adding new ones
+- Avoid creating false expectations with non-functional interfaces
+
+### 2. **Autism-Friendly Design Principles**
+
+- **Simplicity Over Complexity**: Strip down to essentials
+- **Clear Visual Patterns**: Consistent layouts and predictable interactions
+- **Immediate Feedback**: Actions should have instant, visible results
+- **Reduce Cognitive Load**: Minimize decisions and mental overhead
+- **Educational Context**: Provide gentle guidance and explanations
+- **Calming Aesthetics**: Use warm, soothing color palettes
+
+## Technical Standards
+
+### 3. **Import Rules**
+
+- **NEVER use relative imports** (`./` or `../`)
+- **ALWAYS use explicit imports** with the `@/` alias
+- Examples:
+  - ✅ `import { Component } from "@/app/components/component"`
+  - ❌ `import { Component } from "./components/component"`
+  - ❌ `import { Component } from "../components/component"`
+
+### 4. **Radix Themes Compliance**
+
+- **100% Radix Themes usage** - no custom CSS or inline styles
+- Use Radix built-in props for all styling (`width`, `height`, `maxWidth`, etc.)
+- Replace all native HTML elements with Radix equivalents:
+  - `<div>` → `<Box>`
+  - `<form>` → `<Box asChild><form>`
+- Maintain exclusive use of the Radix design system
+
+### 5. **Code Quality**
+
+- **No fake data or placeholders** in production interfaces
+- **Remove unused files** immediately (like leftover CSS modules)
+- **Fix architectural issues properly** - don't patch symptoms with hacks
+- **Single source of truth** - avoid competing state management
+- **Understand the core issue** before implementing fixes
+
+## User Experience Rules
+
+### 6. **Immediate Actions**
+
+- **No unnecessary save buttons** - persist changes immediately when possible
+- **Real-time updates** - apply changes instantly with background persistence
+- **Remove friction** - eliminate cancel buttons when not needed
+- Example: Theme toggle should change theme immediately, not require save
+
+### 7. **Progressive Enhancement**
+
+- Start with the simplest possible implementation
+- Add complexity only when the simple version is working perfectly
+- Example: Theme toggle started as complex multi-option interface, simplified to single switch
+
+### 8. **Data-Driven Interfaces**
+
+- Show real user data, not seed data or examples
+- Empty states should encourage action, not show fake content
+- Build interfaces that grow with actual user input
+
+## Architecture Principles
+
+### 9. **Clean Component Structure**
+
+- Components should have single, clear responsibilities
+- Avoid components that manage multiple unrelated concerns
+- Prefer composition over complex prop interfaces
+
+### 10. **State Management**
+
+- Use the simplest state solution that works
+- Avoid duplicate state - derive from single sources of truth
+- Handle SSR/hydration properly with mounting checks
+
+### 11. **API Design**
+
+- Keep API routes focused and simple
+- Handle edge cases (user creation, default data) gracefully
+- Use proper HTTP methods and status codes
+
+## Design System Rules
+
+### 12. **Color Palette**
+
+- Use warm, calming colors (currently jade accent + sage gray)
+- Maintain accessibility standards
+- Support both light and dark modes seamlessly
+
+### 13. **Typography & Spacing**
+
+- Use Radix's built-in typography scale
+- Maintain consistent spacing using Radix props
+- Ensure readability and clear hierarchy
+
+## Development Workflow
+
+### 14. **Iterative Improvement**
+
+- Build minimal viable features first
+- Get feedback and iterate
+- Don't over-engineer initial implementations
+
+### 15. **Problem-Solving Approach**
+
+- Understand the root cause before fixing
+- Prefer architectural solutions over patches
+- Take time to analyze issues properly
+
+---
+
+_These rules evolved during the development of FinanceFlow, an autism-friendly budget tracking application. They prioritize simplicity, accessibility, and user-centered design._

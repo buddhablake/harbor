@@ -1,0 +1,134 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User model for basic user information
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  accounts     Account[]
+  transactions Transaction[]
+  budgets      Budget[]
+  categories   Category[]
+  settings     UserSettings?
+
+  @@map("users")
+}
+
+// User settings model for preferences
+model UserSettings {
+  id                    String   @id @default(cuid())
+  theme                 String   @default("system") // "light", "dark", "system"
+  currency              String   @default("USD")
+  dateFormat            String   @default("MM/dd/yyyy")
+  notifications         Boolean  @default(true)
+  emailNotifications    Boolean  @default(false)
+  budgetAlerts          Boolean  @default(true)
+  lowBalanceAlerts      Boolean  @default(true)
+  lowBalanceThreshold   Float    @default(100.0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Relations
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// Account model (checking, savings, credit card, etc.)
+model Account {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // "checking", "savings", "credit", "cash"
+  balance     Float    @default(0)
+  color       String   @default("#3b82f6") // For visual identification
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("accounts")
+}
+
+// Category model for organizing transactions
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  color       String   @default("#10b981")
+  icon        String   @default("circle") // Lucide icon name
+  type        String   // "income" or "expense"
+  isDefault   Boolean  @default(false) // System-provided categories
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets      Budget[]
+
+  @@map("categories")
+}
+
+// Transaction model
+model Transaction {
+  id          String   @id @default(cuid())
+  amount      Float
+  description String
+  date        DateTime
+  type        String   // "income" or "expense"
+  isRecurring Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId  String
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@map("transactions")
+}
+
+// Budget model for spending limits
+model Budget {
+  id        String   @id @default(cuid())
+  name      String
+  amount    Float
+  period    String   // "weekly", "monthly", "yearly"
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@map("budgets")
+}
