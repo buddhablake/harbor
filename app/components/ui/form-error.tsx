@@ -47,17 +47,7 @@ export function FormField({
       {stepNumber ? (
         <Box mb="2">
           <Flex align="center" gap="2">
-            <Flex
-              align="center"
-              justify="center"
-              width="24px"
-              height="24px"
-              style={{
-                borderRadius: "50%",
-                backgroundColor: `var(--${stepColor}-3)`,
-                color: `var(--${stepColor}-11)`,
-              }}
-            >
+            <Flex align="center" justify="center" width="24px" height="24px">
               <Text size="1" weight="bold">
                 {stepNumber}
               </Text>

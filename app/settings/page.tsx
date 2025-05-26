@@ -15,13 +15,10 @@ import {
   Switch,
 } from "@radix-ui/themes";
 import { SunIcon, MoonIcon } from "@radix-ui/react-icons";
-import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
 import {
   settingsSchema,
   SettingsFormData,
 } from "@/app/lib/validations/transaction-schemas";
-
 export default function SettingsPage() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -82,18 +79,11 @@ export default function SettingsPage() {
     <Container size="3" p="4">
       <Flex direction="column" gap="6">
         {/* Header */}
-        <Flex align="center" gap="3">
-          <Button variant="ghost" size="2" asChild>
-            <Link href="/">
-              <ArrowLeftIcon size={16} />
-            </Link>
-          </Button>
-          <Flex direction="column" gap="1">
-            <Heading size="6">Settings</Heading>
-            <Text size="3" color="gray">
-              Customize your FinanceFlow experience
-            </Text>
-          </Flex>
+        <Flex direction="column" gap="1">
+          <Heading size="6">Settings</Heading>
+          <Text size="3" color="gray">
+            Customize your FinanceFlow experience
+          </Text>
         </Flex>
 
         {/* Theme Toggle */}

@@ -7,6 +7,7 @@ import { BalanceCards } from "@/app/components/features/dashboard/balance-cards"
 import { TransactionTable } from "@/app/components/features/dashboard/transaction-table";
 import { TransactionDialogs } from "@/app/components/features/dashboard/transaction-dialogs";
 import { EmptyState } from "@/app/components/features/dashboard/empty-state";
+import { useToast } from "@/app/hooks/use-toast";
 import {
   BalanceData,
   Transaction,
@@ -14,6 +15,8 @@ import {
 } from "@/app/components/features/dashboard/types";
 
 export default function Dashboard() {
+  const { showSuccess, showError } = useToast();
+
   const [balanceData, setBalanceData] = useState<BalanceData | null>(null);
   const [transactionData, setTransactionData] =
     useState<TransactionData | null>(null);
@@ -29,6 +32,10 @@ export default function Dashboard() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [transactionToEdit, setTransactionToEdit] =
     useState<Transaction | null>(null);
+
+  // Add dialogs state
+  const [addIncomeDialogOpen, setAddIncomeDialogOpen] = useState(false);
+  const [addExpenseDialogOpen, setAddExpenseDialogOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -92,12 +99,22 @@ export default function Dashboard() {
         await refreshData();
         setDeleteDialogOpen(false);
         setTransactionToDelete(null);
+        showSuccess(
+          "Transaction deleted",
+          "Your transaction has been successfully removed."
+        );
       } else {
-        alert("Failed to delete transaction. Please try again.");
+        showError(
+          "Delete failed",
+          "Failed to delete transaction. Please try again."
+        );
       }
     } catch (error) {
       console.error("Error deleting transaction:", error);
-      alert("Something went wrong. Please try again.");
+      showError(
+        "Something went wrong",
+        "An unexpected error occurred. Please try again."
+      );
     } finally {
       setIsDeleting(false);
     }
@@ -107,6 +124,10 @@ export default function Dashboard() {
     await refreshData();
     setEditDialogOpen(false);
     setTransactionToEdit(null);
+    showSuccess(
+      "Transaction updated",
+      "Your changes have been saved successfully."
+    );
   };
 
   const handleDeleteCancel = () => {
@@ -119,10 +140,39 @@ export default function Dashboard() {
     setTransactionToEdit(null);
   };
 
+  const handleAddIncomeClick = () => {
+    setAddIncomeDialogOpen(true);
+  };
+
+  const handleAddExpenseClick = () => {
+    setAddExpenseDialogOpen(true);
+  };
+
+  const handleAddIncomeCancel = () => {
+    setAddIncomeDialogOpen(false);
+  };
+
+  const handleAddExpenseCancel = () => {
+    setAddExpenseDialogOpen(false);
+  };
+
+  const handleAddIncomeSuccess = async () => {
+    await refreshData();
+    setAddIncomeDialogOpen(false);
+  };
+
+  const handleAddExpenseSuccess = async () => {
+    await refreshData();
+    setAddExpenseDialogOpen(false);
+  };
+
   return (
     <Container size="4" p="4">
       <Flex direction="column" gap="6">
-        <DashboardHeader />
+        <DashboardHeader
+          onAddIncomeClick={handleAddIncomeClick}
+          onAddExpenseClick={handleAddExpenseClick}
+        />
 
         <BalanceCards
           balanceData={balanceData}
@@ -153,6 +203,12 @@ export default function Dashboard() {
         transactionToEdit={transactionToEdit}
         onEditSuccess={handleEditSuccess}
         onEditCancel={handleEditCancel}
+        addIncomeDialogOpen={addIncomeDialogOpen}
+        onAddIncomeCancel={handleAddIncomeCancel}
+        onAddIncomeSuccess={handleAddIncomeSuccess}
+        addExpenseDialogOpen={addExpenseDialogOpen}
+        onAddExpenseCancel={handleAddExpenseCancel}
+        onAddExpenseSuccess={handleAddExpenseSuccess}
       />
     </Container>
   );

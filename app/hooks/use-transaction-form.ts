@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { UseFormReturn } from "react-hook-form";
+import { useToast } from "@/app/hooks/use-toast";
 
 interface UseTransactionFormProps {
   type: "income" | "expense";
@@ -19,6 +20,7 @@ export function useTransactionForm({
   onSuccess,
 }: UseTransactionFormProps): UseTransactionFormReturn {
   const router = useRouter();
+  const { showSuccess } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (data: any) => {
@@ -37,10 +39,26 @@ export function useTransactionForm({
       });
 
       if (response.ok) {
+        // Reset form to default values
+        form.reset({
+          amount: "",
+          category: type === "expense" ? "Food & Dining" : "Salary",
+          description: "",
+          date: new Date().toISOString().split("T")[0],
+          type,
+        });
+
+        // Show success toast
+        const typeLabel = type === "income" ? "income" : "expense";
+        showSuccess(
+          `${
+            typeLabel.charAt(0).toUpperCase() + typeLabel.slice(1)
+          } added successfully!`,
+          `$${data.amount} has been recorded. You're building a clear picture of your finances! 🎉`
+        );
+
         if (onSuccess) {
           onSuccess();
-        } else {
-          router.push(`/success?type=${type}&amount=${data.amount}`);
         }
       } else {
         const errorData = await response.json();

@@ -3,6 +3,8 @@
 import { ThemeProvider } from "next-themes";
 import { Theme } from "@radix-ui/themes";
 import { ThemeSync } from "@/app/components/theme-provider";
+import { ToastProvider } from "@/app/components/ui/toast";
+import { ToastContextProvider } from "@/app/hooks/use-toast";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -14,8 +16,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
         scaling="100%"
         panelBackground="translucent"
       >
-        <ThemeSync />
-        {children}
+        <ToastProvider>
+          <ToastContextProvider>
+            <ThemeSync />
+            {children}
+          </ToastContextProvider>
+        </ToastProvider>
       </Theme>
     </ThemeProvider>
   );

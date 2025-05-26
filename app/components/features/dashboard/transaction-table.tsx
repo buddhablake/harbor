@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Card,
   Flex,
@@ -9,8 +10,16 @@ import {
   Badge,
   DropdownMenu,
   IconButton,
+  Select,
+  Button,
 } from "@radix-ui/themes";
-import { MoreHorizontalIcon, TrashIcon, EditIcon } from "lucide-react";
+import {
+  DotsHorizontalIcon,
+  TrashIcon,
+  Pencil1Icon,
+  MixerHorizontalIcon,
+  Cross2Icon,
+} from "@radix-ui/react-icons";
 import { Transaction, TransactionData } from "./types";
 import { formatDateObjectForDisplay } from "@/app/lib/utils/date-utils";
 
@@ -27,6 +36,10 @@ export function TransactionTable({
   onDeleteClick,
   onEditClick,
 }: TransactionTableProps) {
+  const [activeTab, setActiveTab] = useState<string>("expenses");
+  const [expenseFilter, setExpenseFilter] = useState<string>("all");
+  const [incomeFilter, setIncomeFilter] = useState<string>("all");
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -42,18 +55,119 @@ export function TransactionTable({
     return null;
   }
 
+  // Get unique categories for filtering
+  const expenseCategories = Array.from(
+    new Set(transactionData.expenses.map((t) => t.category.name))
+  ).sort();
+
+  const incomeCategories = Array.from(
+    new Set(transactionData.income.map((t) => t.category.name))
+  ).sort();
+
+  // Filter transactions based on selected filters
+  const filteredExpenses =
+    expenseFilter === "all"
+      ? transactionData.expenses
+      : transactionData.expenses.filter(
+          (t) => t.category.name === expenseFilter
+        );
+
+  const filteredIncome =
+    incomeFilter === "all"
+      ? transactionData.income
+      : transactionData.income.filter((t) => t.category.name === incomeFilter);
+
+  const handleClearExpenseFilter = () => setExpenseFilter("all");
+  const handleClearIncomeFilter = () => setIncomeFilter("all");
+
   return (
     <Card>
       <Flex direction="column" gap="4" p="4">
-        <Heading size="4">Recent Transactions</Heading>
+        <Flex justify="between" align="center">
+          <Heading size="4">Recent Transactions</Heading>
 
-        <Tabs.Root defaultValue="expenses">
+          {/* Filter Controls - positioned as flex sibling */}
+          <Flex align="center" gap="2">
+            {activeTab === "expenses" ? (
+              <>
+                {expenseFilter !== "all" && (
+                  <Button
+                    variant="ghost"
+                    size="1"
+                    onClick={handleClearExpenseFilter}
+                    color="gray"
+                  >
+                    <Cross2Icon />
+                    Clear
+                  </Button>
+                )}
+                <Select.Root
+                  value={expenseFilter}
+                  onValueChange={setExpenseFilter}
+                  size="2"
+                >
+                  <Select.Trigger>
+                    <MixerHorizontalIcon />
+                    {expenseFilter === "all" ? "All Categories" : expenseFilter}
+                  </Select.Trigger>
+                  <Select.Content>
+                    <Select.Item value="all">All Categories</Select.Item>
+                    {expenseCategories.map((category) => (
+                      <Select.Item key={category} value={category}>
+                        {category}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              </>
+            ) : (
+              <>
+                {incomeFilter !== "all" && (
+                  <Button
+                    variant="ghost"
+                    size="1"
+                    onClick={handleClearIncomeFilter}
+                    color="gray"
+                  >
+                    <Cross2Icon />
+                    Clear
+                  </Button>
+                )}
+                <Select.Root
+                  value={incomeFilter}
+                  onValueChange={setIncomeFilter}
+                  size="2"
+                >
+                  <Select.Trigger>
+                    <MixerHorizontalIcon />
+                    {incomeFilter === "all" ? "All Categories" : incomeFilter}
+                  </Select.Trigger>
+                  <Select.Content>
+                    <Select.Item value="all">All Categories</Select.Item>
+                    {incomeCategories.map((category) => (
+                      <Select.Item key={category} value={category}>
+                        {category}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select.Root>
+              </>
+            )}
+          </Flex>
+        </Flex>
+
+        <Tabs.Root
+          defaultValue="expenses"
+          value={activeTab}
+          onValueChange={setActiveTab}
+        >
           <Tabs.List>
             <Tabs.Trigger value="expenses">
-              Expenses ({transactionData.expenses.length})
+              Expenses ({filteredExpenses.length}/
+              {transactionData.expenses.length})
             </Tabs.Trigger>
             <Tabs.Trigger value="income">
-              Income ({transactionData.income.length})
+              Income ({filteredIncome.length}/{transactionData.income.length})
             </Tabs.Trigger>
           </Tabs.List>
 
@@ -74,7 +188,7 @@ export function TransactionTable({
                   </Table.Header>
 
                   <Table.Body>
-                    {transactionData.expenses.map((transaction) => (
+                    {filteredExpenses.map((transaction) => (
                       <Table.Row key={transaction.id}>
                         <Table.Cell>
                           <Text size="2" weight="medium">
@@ -100,7 +214,7 @@ export function TransactionTable({
                           <DropdownMenu.Root>
                             <DropdownMenu.Trigger>
                               <IconButton variant="ghost" size="1">
-                                <MoreHorizontalIcon size={16} />
+                                <DotsHorizontalIcon />
                               </IconButton>
                             </DropdownMenu.Trigger>
                             <DropdownMenu.Content>
@@ -108,14 +222,14 @@ export function TransactionTable({
                                 color="blue"
                                 onClick={() => onEditClick(transaction)}
                               >
-                                <EditIcon size={14} />
+                                <Pencil1Icon />
                                 Edit
                               </DropdownMenu.Item>
                               <DropdownMenu.Item
                                 color="red"
                                 onClick={() => onDeleteClick(transaction)}
                               >
-                                <TrashIcon size={14} />
+                                <TrashIcon />
                                 Delete
                               </DropdownMenu.Item>
                             </DropdownMenu.Content>
@@ -150,7 +264,7 @@ export function TransactionTable({
                   </Table.Header>
 
                   <Table.Body>
-                    {transactionData.income.map((transaction) => (
+                    {filteredIncome.map((transaction) => (
                       <Table.Row key={transaction.id}>
                         <Table.Cell>
                           <Text size="2" weight="medium">
@@ -176,7 +290,7 @@ export function TransactionTable({
                           <DropdownMenu.Root>
                             <DropdownMenu.Trigger>
                               <IconButton variant="ghost" size="1">
-                                <MoreHorizontalIcon size={16} />
+                                <DotsHorizontalIcon />
                               </IconButton>
                             </DropdownMenu.Trigger>
                             <DropdownMenu.Content>
@@ -184,14 +298,14 @@ export function TransactionTable({
                                 color="blue"
                                 onClick={() => onEditClick(transaction)}
                               >
-                                <EditIcon size={14} />
+                                <Pencil1Icon />
                                 Edit
                               </DropdownMenu.Item>
                               <DropdownMenu.Item
                                 color="red"
                                 onClick={() => onDeleteClick(transaction)}
                               >
-                                <TrashIcon size={14} />
+                                <TrashIcon />
                                 Delete
                               </DropdownMenu.Item>
                             </DropdownMenu.Content>

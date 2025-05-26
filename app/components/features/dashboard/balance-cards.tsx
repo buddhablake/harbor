@@ -1,5 +1,9 @@
 import { Grid, Box, Card, Flex, Text, Heading } from "@radix-ui/themes";
-import { DollarSignIcon, TrendingUpIcon, TrendingDownIcon } from "lucide-react";
+import {
+  TriangleUpIcon,
+  TriangleDownIcon,
+  CircleIcon,
+} from "@radix-ui/react-icons";
 import { BalanceData, TransactionData } from "./types";
 
 interface BalanceCardsProps {
@@ -61,13 +65,17 @@ export function BalanceCards({
         <Card>
           <Flex direction="column" gap="3" p="4">
             <Flex align="center" gap="2">
-              <DollarSignIcon size={20} color="gray" />
+              <CircleIcon color="gray" />
               <Text size="2" weight="medium" color="gray">
                 Current Balance
               </Text>
             </Flex>
 
-            {!isLoading && balanceData && (
+            {isLoading ? (
+              <Text size="2" color="gray">
+                Loading...
+              </Text>
+            ) : balanceData ? (
               <>
                 <Heading size="6" color={getBalanceMessage(balanceData).color}>
                   {getBalanceMessage(balanceData).title}
@@ -81,6 +89,10 @@ export function BalanceCards({
                     : "No transactions yet"}
                 </Text>
               </>
+            ) : (
+              <Text size="2" color="red">
+                Failed to load balance
+              </Text>
             )}
           </Flex>
         </Card>
@@ -91,13 +103,17 @@ export function BalanceCards({
         <Card>
           <Flex direction="column" gap="3" p="4">
             <Flex align="center" gap="2">
-              <TrendingUpIcon size={20} color="green" />
+              <TriangleUpIcon color="green" />
               <Text size="2" weight="medium" color="gray">
                 Total Income
               </Text>
             </Flex>
 
-            {!isLoading && balanceData && (
+            {isLoading ? (
+              <Text size="2" color="gray">
+                Loading...
+              </Text>
+            ) : balanceData ? (
               <>
                 <Heading size="6" color="green">
                   {formatCurrency(balanceData.totalIncome)}
@@ -107,6 +123,10 @@ export function BalanceCards({
                   {transactionData?.income.length || 0} income entries
                 </Text>
               </>
+            ) : (
+              <Text size="2" color="red">
+                Failed to load income
+              </Text>
             )}
           </Flex>
         </Card>
@@ -117,13 +137,17 @@ export function BalanceCards({
         <Card>
           <Flex direction="column" gap="3" p="4">
             <Flex align="center" gap="2">
-              <TrendingDownIcon size={20} color="red" />
+              <TriangleDownIcon color="red" />
               <Text size="2" weight="medium" color="gray">
                 Total Expenses
               </Text>
             </Flex>
 
-            {!isLoading && balanceData && (
+            {isLoading ? (
+              <Text size="2" color="gray">
+                Loading...
+              </Text>
+            ) : balanceData ? (
               <>
                 <Heading size="6" color="red">
                   {formatCurrency(balanceData.totalExpenses)}
@@ -133,6 +157,10 @@ export function BalanceCards({
                   {transactionData?.expenses.length || 0} expense entries
                 </Text>
               </>
+            ) : (
+              <Text size="2" color="red">
+                Failed to load expenses
+              </Text>
             )}
           </Flex>
         </Card>

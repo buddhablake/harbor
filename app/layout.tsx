@@ -3,7 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "@radix-ui/themes/styles.css";
 import "@/app/globals.css";
 import { Providers } from "@/app/providers";
-import { Flex } from "@radix-ui/themes";
+import { Flex, Box } from "@radix-ui/themes";
+import { SideNavigation } from "@/app/components/layout/navigation/side-navigation";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,8 +31,13 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable}`}>
         <Providers>
-          <Flex direction="column" gap="2" py="8" px="4">
-            {children}
+          <Flex height="100vh">
+            <SideNavigation />
+            <Box flexGrow="1" minHeight="100vh">
+              <Flex direction="column" gap="2" py="8" px="4">
+                {children}
+              </Flex>
+            </Box>
           </Flex>
         </Providers>
       </body>

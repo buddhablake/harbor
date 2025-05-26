@@ -1,13 +1,19 @@
 import { Flex, Heading, Text, Button, DropdownMenu } from "@radix-ui/themes";
 import {
-  TrendingUpIcon,
-  TrendingDownIcon,
+  TriangleUpIcon,
+  TriangleDownIcon,
   PlusIcon,
-  SettingsIcon,
-} from "lucide-react";
-import Link from "next/link";
+} from "@radix-ui/react-icons";
 
-export function DashboardHeader() {
+interface DashboardHeaderProps {
+  onAddIncomeClick: () => void;
+  onAddExpenseClick: () => void;
+}
+
+export function DashboardHeader({
+  onAddIncomeClick,
+  onAddExpenseClick,
+}: DashboardHeaderProps) {
   return (
     <Flex justify="between" align="center">
       <Flex direction="column" gap="2">
@@ -18,35 +24,25 @@ export function DashboardHeader() {
       </Flex>
 
       <Flex align="center" gap="3">
-        <Button variant="ghost" size="2" asChild>
-          <Link href="/settings">
-            <SettingsIcon size={16} />
-          </Link>
-        </Button>
-
         <DropdownMenu.Root>
           <DropdownMenu.Trigger>
             <Button size="3">
-              <PlusIcon size={16} />
+              <PlusIcon />
               Add Transaction
             </Button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Content>
-            <DropdownMenu.Item asChild>
-              <Link href="/add-income">
-                <Flex align="center" gap="2">
-                  <TrendingUpIcon size={16} color="green" />
-                  Add Income
-                </Flex>
-              </Link>
+            <DropdownMenu.Item onClick={onAddIncomeClick}>
+              <Flex align="center" gap="2">
+                <TriangleUpIcon color="green" />
+                Add Income
+              </Flex>
             </DropdownMenu.Item>
-            <DropdownMenu.Item asChild>
-              <Link href="/add-expense">
-                <Flex align="center" gap="2">
-                  <TrendingDownIcon size={16} color="red" />
-                  Add Expense
-                </Flex>
-              </Link>
+            <DropdownMenu.Item onClick={onAddExpenseClick}>
+              <Flex align="center" gap="2">
+                <TriangleDownIcon color="red" />
+                Add Expense
+              </Flex>
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Root>
