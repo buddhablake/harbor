@@ -11,25 +11,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// User model for basic user information
-model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Relations
-  accounts     Account[]
-  transactions Transaction[]
-  budgets      Budget[]
-  categories   Category[]
-  settings     UserSettings?
-
-  @@map("users")
-}
-
-// User settings model for preferences
+// Simplified user settings model for app preferences
 model UserSettings {
   id                    String   @id @default(cuid())
   theme                 String   @default("system") // "light", "dark", "system"
@@ -43,30 +25,7 @@ model UserSettings {
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
-  // Relations
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@map("user_settings")
-}
-
-// Account model (checking, savings, credit card, etc.)
-model Account {
-  id          String   @id @default(cuid())
-  name        String
-  type        String   // "checking", "savings", "credit", "cash"
-  balance     Float    @default(0)
-  color       String   @default("#3b82f6") // For visual identification
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // Relations
-  userId       String
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  transactions Transaction[]
-
-  @@map("accounts")
 }
 
 // Category model for organizing transactions
@@ -81,15 +40,12 @@ model Category {
   updatedAt   DateTime @updatedAt
 
   // Relations
-  userId       String?
-  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
-  budgets      Budget[]
 
   @@map("categories")
 }
 
-// Transaction model
+// Transaction model - the core of the application
 model Transaction {
   id          String   @id @default(cuid())
   amount      Float
@@ -102,33 +58,8 @@ model Transaction {
   updatedAt   DateTime @updatedAt
 
   // Relations
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accountId  String
-  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   categoryId String
   category   Category @relation(fields: [categoryId], references: [id])
 
   @@map("transactions")
-}
-
-// Budget model for spending limits
-model Budget {
-  id        String   @id @default(cuid())
-  name      String
-  amount    Float
-  period    String   // "weekly", "monthly", "yearly"
-  startDate DateTime
-  endDate   DateTime
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // Relations
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  categoryId String
-  category   Category @relation(fields: [categoryId], references: [id])
-
-  @@map("budgets")
 }

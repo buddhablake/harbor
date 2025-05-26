@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Container,
   Flex,
@@ -15,14 +17,29 @@ import {
 import { SunIcon, MoonIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
+import {
+  settingsSchema,
+  SettingsFormData,
+} from "@/app/lib/validations/transaction-schemas";
 
 export default function SettingsPage() {
   const [mounted, setMounted] = useState(false);
   const { theme, setTheme } = useTheme();
 
+  const form = useForm<SettingsFormData>({
+    resolver: zodResolver(settingsSchema),
+    defaultValues: {
+      theme: "system",
+    },
+  });
+
   useEffect(() => {
     setMounted(true);
-  }, []);
+    // Set form value when theme is loaded
+    if (theme) {
+      form.setValue("theme", theme as "light" | "dark" | "system");
+    }
+  }, [theme, form]);
 
   // Don't render until mounted to avoid hydration mismatch
   if (!mounted) {
@@ -39,6 +56,11 @@ export default function SettingsPage() {
 
   const handleThemeToggle = async (checked: boolean) => {
     const newTheme = checked ? "dark" : "light";
+
+    // Update form value
+    form.setValue("theme", newTheme);
+
+    // Apply theme immediately
     setTheme(newTheme);
 
     // Save to database immediately
@@ -52,6 +74,7 @@ export default function SettingsPage() {
       });
     } catch (error) {
       console.error("Failed to save theme:", error);
+      // Could add a toast notification here in the future
     }
   };
 
@@ -99,6 +122,9 @@ export default function SettingsPage() {
             </Flex>
           </Flex>
         </Card>
+
+        {/* Future settings can be added here */}
+        {/* For example: Currency, Date Format, Notifications, etc. */}
       </Flex>
     </Container>
   );

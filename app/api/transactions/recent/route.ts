@@ -3,21 +3,9 @@ import { prisma } from "../../../lib/prisma";
 
 export async function GET() {
   try {
-    // Get the default user (same logic as transactions endpoint)
-    const user = await prisma.user.findFirst();
-
-    if (!user) {
-      return NextResponse.json({
-        income: [],
-        expenses: [],
-        hasTransactions: false,
-      });
-    }
-
     // Get recent transactions (last 10 of each type)
     const recentIncome = await prisma.transaction.findMany({
       where: {
-        userId: user.id,
         type: "income",
       },
       orderBy: { date: "desc" },
@@ -29,7 +17,6 @@ export async function GET() {
 
     const recentExpenses = await prisma.transaction.findMany({
       where: {
-        userId: user.id,
         type: "expense",
       },
       orderBy: { date: "desc" },

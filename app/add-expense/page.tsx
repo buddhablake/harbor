@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Container,
   Flex,
@@ -20,58 +20,42 @@ import {
   CheckIcon,
   AlertCircleIcon,
   InfoIcon,
+  CreditCardIcon,
 } from "lucide-react";
 import Link from "next/link";
+import {
+  expenseTransactionSchema,
+  ExpenseTransactionFormData,
+  expenseCategories,
+} from "@/app/lib/validations/transaction-schemas";
+import { FormField } from "@/app/components/ui/form-error";
+import { useTransactionForm } from "@/app/hooks/use-transaction-form";
 
 export default function AddExpense() {
-  const router = useRouter();
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("Food & Dining");
-  const [description, setDescription] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<ExpenseTransactionFormData>({
+    resolver: zodResolver(expenseTransactionSchema),
+    defaultValues: {
+      amount: "",
+      category: "Food & Dining",
+      description: "",
+      date: new Date().toISOString().split("T")[0],
+      type: "expense",
+    },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const { isSubmitting, handleSubmit } = useTransactionForm({
+    type: "expense",
+    form,
+  });
 
-    if (!amount || !description) {
-      alert("Please fill in all fields");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch("/api/transactions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          amount,
-          description,
-          type: "expense",
-          categoryName: category,
-          date,
-        }),
-      });
-
-      if (response.ok) {
-        router.push("/success?type=expense&amount=" + amount);
-      } else {
-        alert("Failed to add expense. Please try again.");
-      }
-    } catch (error) {
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+  const onSubmit = (data: ExpenseTransactionFormData) => {
+    handleSubmit(data);
   };
 
   return (
     <Container size="3" p="4">
       <Box asChild>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <Flex direction="column" gap="6">
             {/* Header with back button */}
             <Flex align="center" gap="3">
@@ -94,16 +78,16 @@ export default function AddExpense() {
                     width="64px"
                     height="64px"
                   >
-                    <TrendingDownIcon size={32} color="red" />
+                    <CreditCardIcon size={32} color="red" />
                   </Flex>
                   <Heading size="6" align="center">
-                    Add Money Going Out
+                    Record Money Spent
                   </Heading>
                   <Box maxWidth="400px">
                     <Text size="3" color="gray" align="center">
-                      This is where you record money you spent. This helps you
-                      understand where your money goes and make better decisions
-                      about spending.
+                      This is where you record money that goes out of your
+                      accounts. This helps you see where your money is going and
+                      make better spending decisions.
                     </Text>
                   </Box>
                 </Flex>
@@ -111,159 +95,109 @@ export default function AddExpense() {
                 {/* Step-by-step form */}
                 <Flex direction="column" gap="5">
                   {/* Step 1: Amount */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="red">
-                          1
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">How much money did you spend?</Text>
-                    </Flex>
+                  <FormField
+                    label="How much money did you spend?"
+                    stepNumber={1}
+                    stepColor="red"
+                    error={form.formState.errors.amount}
+                    helpText="💡 Enter just the number. For example: 25.50 for $25.50"
+                  >
                     <TextField.Root
                       size="3"
                       placeholder="0.00"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      required
+                      {...form.register("amount")}
                     >
                       <TextField.Slot>$</TextField.Slot>
                     </TextField.Root>
-                    <Text size="2" color="gray" mt="1">
-                      💡 Enter just the number. For example: 25.50 for $25.50
-                    </Text>
-                  </Box>
+                  </FormField>
 
-                  {/* Step 2: What category */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="red">
-                          2
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">What did you spend money on?</Text>
-                    </Flex>
-                    <Select.Root
-                      value={category}
-                      onValueChange={setCategory}
-                      size="3"
-                    >
-                      <Select.Trigger />
-                      <Select.Content>
-                        <Select.Item value="Food & Dining">
-                          🍽️ Food & Dining (Groceries, restaurants, snacks)
-                        </Select.Item>
-                        <Select.Item value="Transportation">
-                          🚗 Transportation (Gas, bus, uber, parking)
-                        </Select.Item>
-                        <Select.Item value="Healthcare">
-                          ❤️ Healthcare (Doctor, medicine, therapy)
-                        </Select.Item>
-                        <Select.Item value="Sensory Items">
-                          🎧 Sensory Items (Headphones, fidgets, comfort items)
-                        </Select.Item>
-                        <Select.Item value="Therapy & Support">
-                          🤝 Therapy & Support (Counseling, ABA, OT)
-                        </Select.Item>
-                        <Select.Item value="Entertainment">
-                          🎮 Entertainment (Games, movies, hobbies)
-                        </Select.Item>
-                        <Select.Item value="Shopping">
-                          🛍️ Shopping (Clothes, household items)
-                        </Select.Item>
-                        <Select.Item value="Bills & Utilities">
-                          📄 Bills & Utilities (Rent, phone, internet)
-                        </Select.Item>
-                        <Select.Item value="Personal Care">
-                          ✨ Personal Care (Haircut, toiletries)
-                        </Select.Item>
-                        <Select.Item value="Education">
-                          📚 Education (Books, courses, supplies)
-                        </Select.Item>
-                      </Select.Content>
-                    </Select.Root>
-
-                    {/* Category explanations */}
-                    <Card variant="surface" mt="2">
-                      <Flex p="3">
-                        <Text size="2" color="gray">
-                          <InfoIcon size={14} />
-                          <strong>Not sure which category?</strong> Pick the one
-                          that feels closest. Food & Dining is the most common
-                          for daily purchases.
-                        </Text>
-                      </Flex>
-                    </Card>
-                  </Box>
+                  {/* Step 2: What kind of expense */}
+                  <FormField
+                    label="What category does this expense fit into?"
+                    stepNumber={2}
+                    stepColor="red"
+                    error={form.formState.errors.category}
+                    helpText="💡 This helps you see patterns in your spending"
+                  >
+                    <Controller
+                      name="category"
+                      control={form.control}
+                      render={({ field }) => (
+                        <Select.Root
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          size="3"
+                        >
+                          <Select.Trigger />
+                          <Select.Content>
+                            {expenseCategories.map((category) => (
+                              <Select.Item key={category} value={category}>
+                                {category === "Food & Dining" &&
+                                  "🍽️ Food & Dining"}
+                                {category === "Transportation" &&
+                                  "🚗 Transportation"}
+                                {category === "Healthcare" && "❤️ Healthcare"}
+                                {category === "Sensory Items" &&
+                                  "🎧 Sensory Items"}
+                                {category === "Therapy & Support" &&
+                                  "🤝 Therapy & Support"}
+                                {category === "Entertainment" &&
+                                  "🎮 Entertainment"}
+                                {category === "Shopping" && "🛍️ Shopping"}
+                                {category === "Bills & Utilities" &&
+                                  "📄 Bills & Utilities"}
+                                {category === "Personal Care" &&
+                                  "✨ Personal Care"}
+                                {category === "Education" && "📚 Education"}
+                                {category === "Business Expenses" &&
+                                  "💼 Business Expenses"}
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Root>
+                      )}
+                    />
+                  </FormField>
 
                   {/* Step 3: Description */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="red">
-                          3
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">What did you buy?</Text>
-                    </Flex>
+                  <FormField
+                    label="What should we call this expense?"
+                    stepNumber={3}
+                    stepColor="red"
+                    error={form.formState.errors.description}
+                    helpText="💡 Give it a name so you remember what it was. Examples: 'Lunch at cafe', 'Gas for car'"
+                  >
                     <TextField.Root
                       size="3"
-                      placeholder="Lunch at McDonald's"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      required
+                      placeholder="Lunch at cafe"
+                      {...form.register("description")}
                     />
-                    <Text size="2" color="gray" mt="1">
-                      💡 Be specific so you remember later. Examples: "Groceries
-                      at Walmart", "Coffee at Starbucks", "New headphones"
-                    </Text>
-                  </Box>
+                  </FormField>
 
                   {/* Step 4: When */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="red">
-                          4
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">
-                        When did you spend this money?
-                      </Text>
-                    </Flex>
+                  <FormField
+                    label="When did you spend this money?"
+                    stepNumber={4}
+                    stepColor="red"
+                    error={form.formState.errors.date}
+                    helpText="💡 Usually this is today, but you can pick a different date if needed"
+                  >
                     <TextField.Root
                       size="3"
                       type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
+                      {...form.register("date")}
                     />
-                    <Text size="2" color="gray" mt="1">
-                      💡 Usually this is today, but you can pick a different
-                      date if you're catching up
+                  </FormField>
+                </Flex>
+
+                {/* Root error (server errors) */}
+                {form.formState.errors.root && (
+                  <Box>
+                    <Text size="2" color="red" weight="medium">
+                      {form.formState.errors.root.message}
                     </Text>
                   </Box>
-                </Flex>
+                )}
 
                 {/* Action buttons */}
                 <Flex gap="3" justify="center" mt="4">
@@ -282,23 +216,28 @@ export default function AddExpense() {
 
                 {/* Educational notes */}
                 <Flex direction="column" gap="3">
-                  <Card variant="surface">
-                    <Flex p="4">
-                      <Text size="2" color="blue">
-                        <strong>Why track expenses?</strong> When you know where
-                        your money goes, you can make better choices. You might
-                        discover you spend more on coffee than you thought, or
-                        that you're doing great with groceries!
-                      </Text>
-                    </Flex>
-                  </Card>
+                  <Callout.Root color="orange" variant="surface">
+                    <Callout.Text>
+                      💡 <strong>Sensory Items:</strong> Things that help with
+                      sensory needs like noise-canceling headphones, fidget
+                      toys, or weighted blankets.
+                    </Callout.Text>
+                  </Callout.Root>
+
+                  <Callout.Root color="blue" variant="surface">
+                    <Callout.Text>
+                      🤝 <strong>Therapy & Support:</strong> Costs for therapy
+                      sessions, support groups, or specialized services.
+                    </Callout.Text>
+                  </Callout.Root>
 
                   <Card variant="surface">
-                    <Flex p="4">
-                      <Text size="2" color="green">
-                        <strong>Good job tracking!</strong> Every expense you
-                        record helps you understand your spending better. Even
-                        small purchases like a $3 coffee add up over time.
+                    <Flex p="3">
+                      <Text size="2" color="gray">
+                        💡 <strong>Why track expenses?</strong> Understanding
+                        where your money goes helps you make informed decisions
+                        and ensures you have enough for the things that matter
+                        most to you.
                       </Text>
                     </Flex>
                   </Card>

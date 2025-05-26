@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Container,
   Flex,
@@ -15,56 +15,39 @@ import {
 } from "@radix-ui/themes";
 import { ArrowLeftIcon, DollarSignIcon, CheckIcon } from "lucide-react";
 import Link from "next/link";
+import {
+  incomeTransactionSchema,
+  IncomeTransactionFormData,
+  incomeCategories,
+} from "@/app/lib/validations/transaction-schemas";
+import { FormField } from "@/app/components/ui/form-error";
+import { useTransactionForm } from "@/app/hooks/use-transaction-form";
 
 export default function AddIncome() {
-  const router = useRouter();
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("Salary");
-  const [description, setDescription] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<IncomeTransactionFormData>({
+    resolver: zodResolver(incomeTransactionSchema),
+    defaultValues: {
+      amount: "",
+      category: "Salary",
+      description: "",
+      date: new Date().toISOString().split("T")[0],
+      type: "income",
+    },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const { isSubmitting, handleSubmit } = useTransactionForm({
+    type: "income",
+    form,
+  });
 
-    if (!amount || !description) {
-      alert("Please fill in all fields");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch("/api/transactions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          amount,
-          description,
-          type: "income",
-          categoryName: category,
-          date,
-        }),
-      });
-
-      if (response.ok) {
-        router.push("/success?type=income&amount=" + amount);
-      } else {
-        alert("Failed to add income. Please try again.");
-      }
-    } catch (error) {
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+  const onSubmit = (data: IncomeTransactionFormData) => {
+    handleSubmit(data);
   };
 
   return (
     <Container size="3" p="4">
       <Box asChild>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
           <Flex direction="column" gap="6">
             {/* Header with back button */}
             <Flex align="center" gap="3">
@@ -104,137 +87,100 @@ export default function AddIncome() {
                 {/* Step-by-step form */}
                 <Flex direction="column" gap="5">
                   {/* Step 1: Amount */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="blue">
-                          1
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">
-                        How much money did you receive?
-                      </Text>
-                    </Flex>
+                  <FormField
+                    label="How much money did you receive?"
+                    stepNumber={1}
+                    stepColor="blue"
+                    error={form.formState.errors.amount}
+                    helpText="💡 Enter just the number. For example: 1200 for $1,200"
+                  >
                     <TextField.Root
                       size="3"
                       placeholder="0.00"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      required
+                      {...form.register("amount")}
                     >
                       <TextField.Slot>$</TextField.Slot>
                     </TextField.Root>
-                    <Text size="2" color="gray" mt="1">
-                      💡 Enter just the number. For example: 1200 for $1,200
-                    </Text>
-                  </Box>
+                  </FormField>
 
                   {/* Step 2: What kind of income */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="blue">
-                          2
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">What type of income is this?</Text>
-                    </Flex>
-                    <Select.Root
-                      value={category}
-                      onValueChange={setCategory}
-                      size="3"
-                    >
-                      <Select.Trigger />
-                      <Select.Content>
-                        <Select.Item value="Salary">
-                          💼 Salary (Regular job paycheck)
-                        </Select.Item>
-                        <Select.Item value="Freelance">
-                          💻 Freelance (Project work)
-                        </Select.Item>
-                        <Select.Item value="Benefits">
-                          🛡️ Benefits (Government assistance)
-                        </Select.Item>
-                        <Select.Item value="Gifts">
-                          🎁 Gifts (Money from family/friends)
-                        </Select.Item>
-                        <Select.Item value="Other Income">
-                          ➕ Other Income
-                        </Select.Item>
-                      </Select.Content>
-                    </Select.Root>
-                    <Text size="2" color="gray" mt="1">
-                      💡 This helps you understand where your money comes from
-                    </Text>
-                  </Box>
+                  <FormField
+                    label="What type of income is this?"
+                    stepNumber={2}
+                    stepColor="blue"
+                    error={form.formState.errors.category}
+                    helpText="💡 This helps you understand where your money comes from"
+                  >
+                    <Controller
+                      name="category"
+                      control={form.control}
+                      render={({ field }) => (
+                        <Select.Root
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          size="3"
+                        >
+                          <Select.Trigger />
+                          <Select.Content>
+                            {incomeCategories.map((category) => (
+                              <Select.Item key={category} value={category}>
+                                {category === "Salary" &&
+                                  "💼 Salary (Regular job paycheck)"}
+                                {category === "Freelance" &&
+                                  "💻 Freelance (Project work)"}
+                                {category === "Benefits" &&
+                                  "🛡️ Benefits (Government assistance)"}
+                                {category === "Gifts" &&
+                                  "🎁 Gifts (Money from family/friends)"}
+                                {category === "Other Income" &&
+                                  "➕ Other Income"}
+                              </Select.Item>
+                            ))}
+                          </Select.Content>
+                        </Select.Root>
+                      )}
+                    />
+                  </FormField>
 
                   {/* Step 3: Description */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="blue">
-                          3
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">What should we call this?</Text>
-                    </Flex>
+                  <FormField
+                    label="What should we call this?"
+                    stepNumber={3}
+                    stepColor="blue"
+                    error={form.formState.errors.description}
+                    helpText="💡 Give it a name so you remember what it was. Examples: 'December paycheck', 'Birthday money from mom'"
+                  >
                     <TextField.Root
                       size="3"
                       placeholder="December paycheck"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      required
+                      {...form.register("description")}
                     />
-                    <Text size="2" color="gray" mt="1">
-                      💡 Give it a name so you remember what it was. Examples:
-                      "December paycheck", "Birthday money from mom"
-                    </Text>
-                  </Box>
+                  </FormField>
 
                   {/* Step 4: When */}
-                  <Box>
-                    <Flex align="center" gap="2" mb="2">
-                      <Flex
-                        align="center"
-                        justify="center"
-                        width="24px"
-                        height="24px"
-                      >
-                        <Text size="1" weight="bold" color="blue">
-                          4
-                        </Text>
-                      </Flex>
-                      <Text weight="medium">
-                        When did you receive this money?
-                      </Text>
-                    </Flex>
+                  <FormField
+                    label="When did you receive this money?"
+                    stepNumber={4}
+                    stepColor="blue"
+                    error={form.formState.errors.date}
+                    helpText="💡 Usually this is today, but you can pick a different date if needed"
+                  >
                     <TextField.Root
                       size="3"
                       type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
+                      {...form.register("date")}
                     />
-                    <Text size="2" color="gray" mt="1">
-                      💡 Usually this is today, but you can pick a different
-                      date if needed
+                  </FormField>
+                </Flex>
+
+                {/* Root error (server errors) */}
+                {form.formState.errors.root && (
+                  <Box>
+                    <Text size="2" color="red" weight="medium">
+                      {form.formState.errors.root.message}
                     </Text>
                   </Box>
-                </Flex>
+                )}
 
                 {/* Action buttons */}
                 <Flex gap="3" justify="center" mt="4">
@@ -253,12 +199,11 @@ export default function AddIncome() {
 
                 {/* Educational note */}
                 <Card variant="surface">
-                  <Flex p="4">
-                    <Text size="2" color="blue">
-                      <strong>Why track income?</strong> Knowing exactly how
-                      much money comes in helps you plan how much you can spend.
-                      It also helps you see patterns, like if your income
-                      changes from month to month.
+                  <Flex p="3">
+                    <Text size="2" color="gray">
+                      💡 <strong>Why track income?</strong> Knowing exactly how
+                      much money comes in helps you plan your spending and see
+                      if you're earning enough to cover your expenses.
                     </Text>
                   </Flex>
                 </Card>

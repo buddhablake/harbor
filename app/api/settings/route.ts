@@ -1,38 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@/app/generated/prisma";
-
-const prisma = new PrismaClient();
+import { prisma } from "@/app/lib/prisma";
+import { settingsSchema } from "@/app/lib/validations/transaction-schemas";
 
 // GET - Fetch user settings
 export async function GET() {
   try {
-    // For now, we'll use a default user ID (in a real app, this would come from auth)
-    const defaultUserId = "default-user";
+    // Get the first settings record (single user app)
+    const settings = await prisma.userSettings.findFirst();
 
-    // Get or create user
-    let user = await prisma.user.findUnique({
-      where: { id: defaultUserId },
-      include: { settings: true },
-    });
-
-    if (!user) {
-      user = await prisma.user.create({
-        data: {
-          id: defaultUserId,
-          name: "Default User",
-          email: "user@example.com",
-        },
-        include: { settings: true },
-      });
-    }
-
-    // Get or create settings
-    let settings = user.settings;
     if (!settings) {
-      settings = await prisma.userSettings.create({
-        data: {
-          userId: defaultUserId,
-        },
+      // Return default settings if none exist
+      return NextResponse.json({
+        theme: "system",
+        currency: "USD",
+        dateFormat: "MM/dd/yyyy",
+        notifications: true,
+        emailNotifications: false,
+        budgetAlerts: true,
+        lowBalanceAlerts: true,
+        lowBalanceThreshold: 100.0,
       });
     }
 
@@ -40,7 +26,7 @@ export async function GET() {
   } catch (error) {
     console.error("Failed to fetch settings:", error);
     return NextResponse.json(
-      { error: "Failed to fetch settings" },
+      { error: "🤔 Something went wrong while loading your settings." },
       { status: 500 }
     );
   }
@@ -50,54 +36,72 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const defaultUserId = "default-user";
 
-    // Ensure user exists
-    let user = await prisma.user.findUnique({
-      where: { id: defaultUserId },
-    });
+    // Validate the request data
+    let validatedData;
+    try {
+      validatedData = settingsSchema.parse(body);
+    } catch (validationError: any) {
+      // Format Zod errors for frontend
+      const errors: Record<string, string> = {};
+      if (validationError.errors) {
+        validationError.errors.forEach((err: any) => {
+          const field = err.path[0];
+          errors[field] = err.message;
+        });
+      }
 
-    if (!user) {
-      user = await prisma.user.create({
+      return NextResponse.json(
+        {
+          error: "😔 Please check your settings and try again.",
+          errors,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Get the first settings record to update, or create if none exist
+    let settings = await prisma.userSettings.findFirst();
+
+    if (settings) {
+      // Update existing settings
+      settings = await prisma.userSettings.update({
+        where: { id: settings.id },
         data: {
-          id: defaultUserId,
-          name: "Default User",
-          email: "user@example.com",
+          theme: validatedData.theme,
+          currency: validatedData.currency,
+          dateFormat: validatedData.dateFormat,
+          notifications: validatedData.notifications,
+          emailNotifications: validatedData.emailNotifications,
+          budgetAlerts: validatedData.budgetAlerts,
+          lowBalanceAlerts: validatedData.lowBalanceAlerts,
+          lowBalanceThreshold: validatedData.lowBalanceThreshold,
+        },
+      });
+    } else {
+      // Create new settings
+      settings = await prisma.userSettings.create({
+        data: {
+          theme: validatedData.theme || "system",
+          currency: validatedData.currency || "USD",
+          dateFormat: validatedData.dateFormat || "MM/dd/yyyy",
+          notifications: validatedData.notifications ?? true,
+          emailNotifications: validatedData.emailNotifications ?? false,
+          budgetAlerts: validatedData.budgetAlerts ?? true,
+          lowBalanceAlerts: validatedData.lowBalanceAlerts ?? true,
+          lowBalanceThreshold: validatedData.lowBalanceThreshold || 100.0,
         },
       });
     }
-
-    // Update or create settings
-    const settings = await prisma.userSettings.upsert({
-      where: { userId: defaultUserId },
-      update: {
-        theme: body.theme,
-        currency: body.currency,
-        dateFormat: body.dateFormat,
-        notifications: body.notifications,
-        emailNotifications: body.emailNotifications,
-        budgetAlerts: body.budgetAlerts,
-        lowBalanceAlerts: body.lowBalanceAlerts,
-        lowBalanceThreshold: body.lowBalanceThreshold,
-      },
-      create: {
-        userId: defaultUserId,
-        theme: body.theme || "system",
-        currency: body.currency || "USD",
-        dateFormat: body.dateFormat || "MM/dd/yyyy",
-        notifications: body.notifications ?? true,
-        emailNotifications: body.emailNotifications ?? false,
-        budgetAlerts: body.budgetAlerts ?? true,
-        lowBalanceAlerts: body.lowBalanceAlerts ?? true,
-        lowBalanceThreshold: body.lowBalanceThreshold || 100.0,
-      },
-    });
 
     return NextResponse.json(settings);
   } catch (error) {
     console.error("Failed to update settings:", error);
     return NextResponse.json(
-      { error: "Failed to update settings" },
+      {
+        error:
+          "🤔 Something went wrong while saving your settings. Please try again.",
+      },
       { status: 500 }
     );
   }
