@@ -12,6 +12,7 @@ import {
 } from "@radix-ui/themes";
 import { MoreHorizontalIcon, TrashIcon, EditIcon } from "lucide-react";
 import { Transaction, TransactionData } from "./types";
+import { formatDateObjectForDisplay } from "@/app/lib/utils/date-utils";
 
 interface TransactionTableProps {
   transactionData: TransactionData | null;
@@ -34,10 +35,7 @@ export function TransactionTable({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
+    return formatDateObjectForDisplay(new Date(dateString));
   };
 
   if (isLoading || !transactionData || !transactionData.hasTransactions) {
@@ -107,18 +105,18 @@ export function TransactionTable({
                             </DropdownMenu.Trigger>
                             <DropdownMenu.Content>
                               <DropdownMenu.Item
-                                color="red"
-                                onClick={() => onDeleteClick(transaction)}
-                              >
-                                <TrashIcon size={14} />
-                                Delete
-                              </DropdownMenu.Item>
-                              <DropdownMenu.Item
                                 color="blue"
                                 onClick={() => onEditClick(transaction)}
                               >
                                 <EditIcon size={14} />
                                 Edit
+                              </DropdownMenu.Item>
+                              <DropdownMenu.Item
+                                color="red"
+                                onClick={() => onDeleteClick(transaction)}
+                              >
+                                <TrashIcon size={14} />
+                                Delete
                               </DropdownMenu.Item>
                             </DropdownMenu.Content>
                           </DropdownMenu.Root>
@@ -183,18 +181,18 @@ export function TransactionTable({
                             </DropdownMenu.Trigger>
                             <DropdownMenu.Content>
                               <DropdownMenu.Item
-                                color="red"
-                                onClick={() => onDeleteClick(transaction)}
-                              >
-                                <TrashIcon size={14} />
-                                Delete
-                              </DropdownMenu.Item>
-                              <DropdownMenu.Item
                                 color="blue"
                                 onClick={() => onEditClick(transaction)}
                               >
                                 <EditIcon size={14} />
                                 Edit
+                              </DropdownMenu.Item>
+                              <DropdownMenu.Item
+                                color="red"
+                                onClick={() => onDeleteClick(transaction)}
+                              >
+                                <TrashIcon size={14} />
+                                Delete
                               </DropdownMenu.Item>
                             </DropdownMenu.Content>
                           </DropdownMenu.Root>

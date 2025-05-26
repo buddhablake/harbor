@@ -4,6 +4,7 @@ import {
   incomeTransactionSchema,
   expenseTransactionSchema,
 } from "@/app/lib/validations/transaction-schemas";
+import { localDateStringToDate } from "@/app/lib/utils/date-utils";
 
 export async function POST(request: NextRequest) {
   try {
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
         amount: parseFloat(amount),
         description,
         type,
-        date: new Date(date),
+        date: localDateStringToDate(date),
         categoryId: category.id,
       },
     });

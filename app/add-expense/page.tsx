@@ -30,6 +30,7 @@ import {
 } from "@/app/lib/validations/transaction-schemas";
 import { FormField } from "@/app/components/ui/form-error";
 import { useTransactionForm } from "@/app/hooks/use-transaction-form";
+import { getTodayLocalDateString } from "@/app/lib/utils/date-utils";
 
 export default function AddExpense() {
   const form = useForm<ExpenseTransactionFormData>({
@@ -38,7 +39,7 @@ export default function AddExpense() {
       amount: "",
       category: "Food & Dining",
       description: "",
-      date: new Date().toISOString().split("T")[0],
+      date: getTodayLocalDateString(),
       type: "expense",
     },
   });

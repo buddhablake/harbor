@@ -19,6 +19,7 @@ import {
 } from "@/app/lib/validations/transaction-schemas";
 import { FormField } from "@/app/components/ui/form-error";
 import { useEditTransactionForm } from "@/app/hooks/use-transaction-form";
+import { dateToLocalDateString } from "@/app/lib/utils/date-utils";
 
 interface TransactionDialogsProps {
   // Delete dialog props
@@ -77,7 +78,7 @@ export function TransactionDialogs({
         amount: transactionToEdit.amount.toString(),
         category: transactionToEdit.category.name,
         description: transactionToEdit.description,
-        date: new Date(transactionToEdit.date).toISOString().split("T")[0],
+        date: dateToLocalDateString(new Date(transactionToEdit.date)),
         type: transactionToEdit.type as "income" | "expense",
       };
 

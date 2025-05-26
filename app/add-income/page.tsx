@@ -22,6 +22,7 @@ import {
 } from "@/app/lib/validations/transaction-schemas";
 import { FormField } from "@/app/components/ui/form-error";
 import { useTransactionForm } from "@/app/hooks/use-transaction-form";
+import { getTodayLocalDateString } from "@/app/lib/utils/date-utils";
 
 export default function AddIncome() {
   const form = useForm<IncomeTransactionFormData>({
@@ -30,7 +31,7 @@ export default function AddIncome() {
       amount: "",
       category: "Salary",
       description: "",
-      date: new Date().toISOString().split("T")[0],
+      date: getTodayLocalDateString(),
       type: "income",
     },
   });

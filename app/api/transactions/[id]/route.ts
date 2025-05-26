@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { editTransactionSchema } from "@/app/lib/validations/transaction-schemas";
+import { localDateStringToDate } from "@/app/lib/utils/date-utils";
 
 export async function DELETE(
   request: NextRequest,
@@ -115,7 +116,7 @@ export async function PUT(
       data: {
         amount: parseFloat(amount),
         description,
-        date: new Date(date),
+        date: localDateStringToDate(date),
         categoryId: category.id,
       },
       include: { category: true },
