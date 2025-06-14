@@ -3,16 +3,19 @@ import {
   TriangleUpIcon,
   TriangleDownIcon,
   PlusIcon,
+  UploadIcon,
 } from "@radix-ui/react-icons";
 
 interface DashboardHeaderProps {
   onAddIncomeClick: () => void;
   onAddExpenseClick: () => void;
+  onUploadBankStatementClick: () => void;
 }
 
 export function DashboardHeader({
   onAddIncomeClick,
   onAddExpenseClick,
+  onUploadBankStatementClick,
 }: DashboardHeaderProps) {
   return (
     <Flex justify="between" align="center">
@@ -42,6 +45,13 @@ export function DashboardHeader({
               <Flex align="center" gap="2">
                 <TriangleDownIcon color="red" />
                 Add Expense
+              </Flex>
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item onClick={onUploadBankStatementClick}>
+              <Flex align="center" gap="2">
+                <UploadIcon color="blue" />
+                Upload Bank Statement
               </Flex>
             </DropdownMenu.Item>
           </DropdownMenu.Content>

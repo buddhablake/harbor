@@ -7,6 +7,7 @@ import { BalanceCards } from "@/app/components/features/dashboard/balance-cards"
 import { TransactionTable } from "@/app/components/features/dashboard/transaction-table";
 import { TransactionDialogs } from "@/app/components/features/dashboard/transaction-dialogs";
 import { EmptyState } from "@/app/components/features/dashboard/empty-state";
+import { BankStatementUpload } from "@/app/components/features/dashboard/bank-statement-upload";
 import { useToast } from "@/app/hooks/use-toast";
 import {
   BalanceData,
@@ -36,6 +37,9 @@ export default function Dashboard() {
   // Add dialogs state
   const [addIncomeDialogOpen, setAddIncomeDialogOpen] = useState(false);
   const [addExpenseDialogOpen, setAddExpenseDialogOpen] = useState(false);
+  
+  // Bank statement upload dialog state
+  const [bankStatementUploadOpen, setBankStatementUploadOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -166,12 +170,30 @@ export default function Dashboard() {
     setAddExpenseDialogOpen(false);
   };
 
+  const handleUploadBankStatementClick = () => {
+    setBankStatementUploadOpen(true);
+  };
+
+  const handleBankStatementUploadCancel = () => {
+    setBankStatementUploadOpen(false);
+  };
+
+  const handleBankStatementUploadSuccess = async () => {
+    await refreshData();
+    setBankStatementUploadOpen(false);
+    showSuccess(
+      "Bank statement processed",
+      "Your transactions have been automatically added and categorized."
+    );
+  };
+
   return (
     <Container size="4" p="4">
       <Flex direction="column" gap="6">
         <DashboardHeader
           onAddIncomeClick={handleAddIncomeClick}
           onAddExpenseClick={handleAddExpenseClick}
+          onUploadBankStatementClick={handleUploadBankStatementClick}
         />
 
         <BalanceCards
@@ -209,6 +231,12 @@ export default function Dashboard() {
         addExpenseDialogOpen={addExpenseDialogOpen}
         onAddExpenseCancel={handleAddExpenseCancel}
         onAddExpenseSuccess={handleAddExpenseSuccess}
+      />
+
+      <BankStatementUpload
+        open={bankStatementUploadOpen}
+        onCancel={handleBankStatementUploadCancel}
+        onSuccess={handleBankStatementUploadSuccess}
       />
     </Container>
   );

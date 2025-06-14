@@ -27,6 +27,7 @@ FinanceFlow is specifically designed for people with autism who may find traditi
 - Visual icons for each category type
 - Clear income vs. expense distinction
 - Notes field for additional context
+- **NEW**: AI-powered bank statement upload and processing
 
 ### 📊 Budget Tracking
 
@@ -43,11 +44,21 @@ FinanceFlow is specifically designed for people with autism who may find traditi
 - **Clear visual hierarchy** - Important information stands out
 - **Routine support** - Quick actions for common tasks
 
+### 🤖 AI-Powered Bank Statement Processing
+
+- **Smart Upload**: Drag-and-drop interface for PDF, CSV, and TXT files
+- **Automatic Extraction**: AI extracts transaction details from bank statements
+- **Intelligent Categorization**: Transactions automatically categorized using autism-friendly categories
+- **Batch Processing**: Upload multiple transactions at once
+- **Error Handling**: Clear feedback for processing issues
+
 ## 🛠 Tech Stack
 
 - **Frontend**: Next.js 15 with React 19
 - **UI Components**: Radix UI Themes (accessible by design)
 - **Database**: SQLite with Prisma ORM
+- **AI Processing**: Anthropic Claude API
+- **File Processing**: PDF-parse, CSV-parse
 - **Icons**: Lucide React
 - **Styling**: Radix Themes + CSS Variables
 - **TypeScript**: Full type safety
@@ -69,7 +80,14 @@ FinanceFlow is specifically designed for people with autism who may find traditi
    npm install
    ```
 
-2. **Set up the database**:
+2. **Set up environment variables**:
+
+   ```bash
+   cp .env.example .env
+   # Edit .env and add your ANTHROPIC_API_KEY
+   ```
+
+3. **Set up the database**:
 
    ```bash
    npx prisma generate
@@ -77,13 +95,13 @@ FinanceFlow is specifically designed for people with autism who may find traditi
    npm run db:seed
    ```
 
-3. **Start the development server**:
+4. **Start the development server**:
 
    ```bash
    npm run dev
    ```
 
-4. **Open your browser** to `http://localhost:3000`
+5. **Open your browser** to `http://localhost:3000`
 
 ## 📁 Project Structure
 
@@ -161,6 +179,40 @@ npm run db:seed
 
 # View database
 npx prisma studio
+```
+
+## 🤖 Using Bank Statement Upload
+
+### Getting Started with AI Processing
+
+1. **Get your Anthropic API key**:
+   - Sign up at [Anthropic Console](https://console.anthropic.com/)
+   - Create a new API key
+   - Add it to your `.env` file: `ANTHROPIC_API_KEY=your_key_here`
+
+2. **Upload your bank statement**:
+   - Click "Add Transaction" → "Upload Bank Statement"
+   - Drag and drop or select your file (PDF, CSV, or TXT)
+   - Wait for AI processing (usually 10-30 seconds)
+
+3. **Review the results**:
+   - Transactions are automatically categorized
+   - Check the dashboard for newly added transactions
+   - Edit any transactions if needed
+
+### Supported File Formats
+
+- **PDF**: Bank statement PDFs from most major banks
+- **CSV**: Exported transaction data with date, amount, description columns
+- **TXT**: Plain text transaction lists
+
+### Tips for Best Results
+
+- Use recent bank statements (within last 6 months)
+- Ensure files are clear and readable
+- For CSV files, include headers (Date, Amount, Description)
+- Maximum file size: 10MB
+
 ```
 
 ### Adding New Features
